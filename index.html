@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="ja"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Cards</title>
+<meta name="theme-color" content="#141414">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Cards">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,600&family=Zen+Maru+Gothic:wght@400;500&display=swap">
+<link rel="stylesheet" href="style.css">
+</head><body>
+
+<header class="top"><div class="bar"><h1>Cards</h1><span class="cap" id="barNote"></span></div></header>
+
+<main>
+<div id="banner" aria-live="polite"></div>
+
+<!-- ログイン -->
+<section id="auth" hidden>
+ <div class="card">
+  <h2>Sign In</h2>
+  <p class="cap">Enter your email and password.</p>
+  <form id="loginForm" class="stack" novalidate>
+   <div class="field"><label for="iEmail">Email</label><input id="iEmail" type="email" autocomplete="username" inputmode="email" required></div>
+   <div class="field"><label for="iPass">Password</label><input id="iPass" type="password" autocomplete="current-password" required></div>
+   <div class="acts"><button class="btn pri" id="bLogin" type="submit">Sign In</button></div>
+  </form>
+ </div>
+</section>
+
+<!-- アプリ本体 -->
+<div id="app" hidden>
+
+ <section class="sec">
+  <h2>Overview</h2>
+  <div class="hero" id="figs"></div>
+ </section>
+
+ <section class="sec" id="log">
+  <h2>Details</h2>
+  <div class="filters" id="qBar"><input id="q" type="search" placeholder="Search Name, Card No., Memo" aria-label="Search Name, Card No., Memo" autocomplete="off"></div>
+  <div class="chips" id="chips" role="group" aria-label="Status"></div>
+  <div class="tools">
+   <button class="btn" id="bFilter" type="button" aria-expanded="false" aria-controls="panel">Filter</button>
+   <select id="sort" aria-label="Sort"><option value="set">Sort: Set</option><option value="name">Sort: Name</option><option value="rarity">Sort: Rarity</option></select>
+  </div>
+  <div id="panel" hidden>
+   <div class="filters" id="filters"></div>
+   <div class="acts"><button class="btn" id="bClear" type="button">Clear Filters</button></div>
+  </div>
+  <div id="list"></div>
+  <div class="more"><button class="btn" id="more" type="button" hidden></button></div>
+  <p class="cap" id="cnt" style="margin-top:12px"></p>
+ </section>
+
+ <section class="sec" id="insights" hidden>
+  <h2>Insights</h2>
+  <div class="stack">
+   <div class="card"><h3>Completion by Set</h3><div class="bars s" id="bySet"></div><div class="lg"><span><i style="background:var(--ink)"></i>Owned</span><span><i style="background:var(--line)"></i>Wanted</span><span>Right: Completion</span></div></div>
+   <div class="two">
+    <div class="card"><h3>By Rarity</h3><div class="bars s" id="byRarity"></div><div class="lg"><span><i style="background:var(--ink)"></i>Owned</span><span><i style="background:var(--line)"></i>Wanted</span></div></div>
+    <div class="card"><h3>Wanted by Priority</h3><div class="bars w" id="byPriority"></div></div>
+   </div>
+  </div>
+ </section>
+
+ <footer class="foot">
+  <button type="button" id="bImport">Import JSON</button>
+  <span aria-hidden="true">·</span>
+  <button type="button" id="bExport">Export JSON</button>
+  <span aria-hidden="true">·</span>
+  <button type="button" id="bOut">Sign Out</button>
+  <input id="iImport" type="file" accept="application/json,.json">
+ </footer>
+</div>
+</main>
+
+<button class="btn pri fab" id="bAdd" type="button" hidden>+ Add Card</button>
+
+<!-- 追加・編集フォーム -->
+<dialog id="dlg">
+ <form id="itemForm" autocomplete="off" novalidate>
+  <h2 id="fTitle">Add Card</h2>
+  <div class="form">
+   <div class="field wide"><label for="iName">Name <span class="req">(Required)</span></label><input id="iName" maxlength="200" required></div>
+   <div class="field"><label for="iNo">Card No.</label><input id="iNo" maxlength="40"></div>
+   <div class="field"><label for="iSet">Set <span class="req">(Required)</span></label><input id="iSet" maxlength="100" list="dlSet"></div>
+   <div class="field"><label for="iType">Type <span class="req">(Required)</span></label><select id="iType"><option value="">-</option><option>Event</option><option>DON</option></select></div>
+   <div class="field"><label for="iRarity">Rarity</label><input id="iRarity" maxlength="40" list="dlRarity"></div>
+   <div class="field"><label for="iStatus">Status <span class="req">(Required)</span></label><select id="iStatus"><option value="">-</option><option>Owned</option><option>Wanted</option></select></div>
+   <div class="field"><label for="iPriority">Priority</label><select id="iPriority"><option>High</option><option selected>Medium</option><option>Low</option></select></div>
+   <div class="field wide"><label for="iMemo">Memo</label><textarea id="iMemo" rows="3" maxlength="500"></textarea></div>
+  </div>
+  <datalist id="dlSet"></datalist><datalist id="dlRarity"></datalist>
+  <div class="acts">
+   <button class="btn pri" id="bSave" type="submit">Add Card</button>
+   <button class="btn" id="bCancel" type="button">Cancel</button>
+  </div>
+  <div id="formMsg" aria-live="polite"></div>
+ </form>
+</dialog>
+
+<script src="config.js"></script>
+<script type="module" src="app.js"></script>
+</body></html>
