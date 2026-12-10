@@ -31,6 +31,8 @@
 - Card No. はドン!!カードでは空欄
 - 文字の欄の全角の括弧(())は半角に直して保存する。【】と[]はカード名の一部なのでそのまま
 - Set と Rarity は、登録済みの値を入力候補に出す
+- Priority は持っていない物(Wanted)のためのもの。Status が Owned のカードは、詳細に Priority を出さず、フォームでも Priority 欄を隠す(保存済みの値は消さない)
+- DON の Rarity は「DON」と「DON(パラレル)」の2つにそろえる(旧「DON(金枠)」「DON(特殊)」は 261210 に「DON(パラレル)」へまとめた。`sql/rarity_don_parallel_261210.sql`)
 
 ## カード一覧(List)
 
@@ -41,6 +43,7 @@
 - 並び順の既定は Set の新しい順(OP は番号順の降順、そのあとに EB)。その中は Card No. 順。Card No. のないカード(ドン!!)はセットの最後。「Sort」で Name 順・Rarity 順に変えられる
 - 表示件数: 常に5件と「Show All (件数)」。検索語や Filter が入っているときも5件。件数の文字(N of M Cards)は出さない
 - Delete は2回押して確定する
+- Priority の一括変更: Filter の中の「Set Priority for the Wanted cards in the list」で、いま条件に合っているカード(5件に絞る前の全部)のうち、Wanted で Priority が違うものをまとめて変える(Priority は持っていない物のためのもの。Owned は変えない)。Priority を選び、「Apply to N Wanted Cards」を2回押して確定する。検索・Status・Filter のどれも入れていないときは、全件を誤って変えないよう使えない
 - レアリティ・セット・状態は色分けせず、文字のラベルで示す
 
 ## 計算のルール

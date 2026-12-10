@@ -8,7 +8,7 @@ const TYPES = ["Event", "DON"];
 const STATUSES = ["Owned", "Wanted"];
 const PRIORITIES = ["High", "Medium", "Low"];
 // レアリティの並び(Sort: Rarity)。高いほうが先。ここにないものは最後
-const RARITY_ORDER = ["SEC", "SP", "L", "SR-P", "SR", "R-P", "R", "UC", "C", "DON(金枠)", "DON(特殊)", "DON"];
+const RARITY_ORDER = ["SEC", "SP", "L", "SR-P", "SR", "R-P", "R", "UC", "C", "DON(パラレル)", "DON"];
 const FIELDS = ["name", "card_no", "set_name", "type", "rarity", "status", "priority", "memo"];
 
 const $ = (id) => document.getElementById(id);
@@ -34,6 +34,7 @@ let query = "";
 let status = "";
 let sortBy = "set";
 let expanded = false;
+let confirmBulk = false;
 const sel = Object.fromEntries(F.map((f) => [f.k, ""]));
 
 /* ---------- お知らせ ---------- */
@@ -186,10 +187,17 @@ function detail(v) {
   <div class="acts"><button class="btn pri" type="button" data-mark="${esc(v.id)}">Mark as ${next}</button><button class="btn" type="button" data-edit="${esc(v.id)}">Edit</button><button class="btn danger" type="button" data-del="${esc(v.id)}">${del}</button></div><div class="dmsg" aria-live="polite"></div></div>`;
 }
 
-function renderList() {
+// いま条件に合っているカード(5件に絞る前の全部)
+const matching = () => {
   const q = key(query);
-  const all = items.filter((v) => (!status || v.status === status) && F.every((f) => !sel[f.k] || f.get(v).includes(sel[f.k]))
+  return items.filter((v) => (!status || v.status === status) && F.every((f) => !sel[f.k] || f.get(v).includes(sel[f.k]))
     && (!q || [v.name, v.card_no, v.memo].some((t) => key(t).includes(q)))).sort(SORTS[sortBy]);
+};
+const narrowed = () => !!status || !!key(query) || Object.values(sel).some(Boolean);
+
+function renderList() {
+  confirmBulk = false;
+  const all = matching();
   // 検索や Filter をしていても、既定は5件。「Show All」で全部出す
   const rs = expanded ? all : all.slice(0, SHOW);
   $("list").innerHTML = rs.length
@@ -201,6 +209,33 @@ function renderList() {
     : `<p class="empty">${items.length ? "No cards match." : "Nothing yet. Tap + Add Card."}</p>`;
   $("more").hidden = all.length <= SHOW;
   $("more").textContent = expanded ? "Show Less" : `Show All (${all.length})`;
+  updateBulk();
+}
+
+/* ---------- Priority の一括変更 ---------- */
+// 条件に合っているカードのうち、Wanted で Priority が違うものだけを対象にする(Priority は持っていない物のためのもの。Owned は変えない)。
+// 条件を絞っていないときは使えない(全件を誤って変えないため)
+const bulkIds = () => (narrowed() ? matching().filter((v) => v.status === "Wanted" && v.priority !== $("bulkPri").value).map((v) => v.id) : []);
+function updateBulk() {
+  const n = bulkIds().length;
+  $("bBulk").disabled = !n;
+  $("bBulk").textContent = confirmBulk ? `Tap again to apply to ${n} Wanted Cards` : `Apply to ${n} Wanted Cards`;
+  $("bulkNote").textContent = narrowed() ? "" : "Narrow the list with Search, Status or Filter first.";
+}
+async function bulkPriority() {
+  const ids = bulkIds();
+  if (!sb || !ids.length) return;
+  if (!confirmBulk) { confirmBulk = true; updateBulk(); return; }
+  if (!navigator.onLine) { banner(offlineMsg()); return; }
+  const pri = $("bulkPri").value;
+  $("bBulk").disabled = true;
+  for (let i = 0; i < ids.length; i += 100) {
+    const { error } = await sb.from(TABLE).update({ priority: pri, updated_at: new Date().toISOString() }).in("id", ids.slice(i, i + 100));
+    if (error) { await load(); banner(msg("err", "Couldn't update.", "Some cards may have changed. Check the list and try again.")); return; }
+  }
+  confirmBulk = false;
+  await load();
+  banner(msg("ok", "Updated.", `${ids.length} cards set to ${pri}.`));
 }
 
 /* ---------- Insights ---------- */
@@ -365,6 +400,8 @@ function wireEvents() {
     renderFilters();
     renderList();
   });
+  $("bulkPri").addEventListener("change", () => { confirmBulk = false; updateBulk(); });
+  $("bBulk").addEventListener("click", bulkPriority);
   $("bClear").addEventListener("click", () => {
     for (const k in sel) sel[k] = "";
     expanded = false;
