@@ -228,7 +228,7 @@ function tally(f, sorter) {
 function renderInsights() {
   $("insights").hidden = items.length === 0;
   $("bySet").innerHTML = stacked(tally((v) => v.set_name, (a, b) => bySet({ set_name: a[0] }, { set_name: b[0] })), (o, w) => pct(o, o + w), "No cards yet.", true);
-  $("byRarity").innerHTML = stacked(tally((v) => v.rarity, (a, b) => rarityRank(a[0]) - rarityRank(b[0]) || a[0].localeCompare(b[0], "ja")), (o, w) => `${o} / ${w}`, "No cards yet.");
+  $("byRarity").innerHTML = stacked(tally((v) => v.rarity, (a, b) => rarityRank(a[0]) - rarityRank(b[0]) || a[0].localeCompare(b[0], "ja")), (o, w) => `${o} / ${o + w}`, "No cards yet.", true);
   const pr = PRIORITIES.map((p) => [p, items.filter((v) => v.status === "Wanted" && v.priority === p).length]);
   const mx = Math.max(1, ...pr.map(([, n]) => n));
   const top = pr.findIndex(([, n]) => n === mx);

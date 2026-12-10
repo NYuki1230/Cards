@@ -53,7 +53,7 @@
 
 - Overview: Targets(登録したカードの総数。Owned + Wanted)・Owned・Wanted の3つ。Owned の枠には、全体の Completion(Owned ÷ Targets の %)を小さく添える
 - Insights は縦に並べる。上から ①Completion by Set(セットごとの Owned と Wanted の積み上げ横棒。数値ラベルと凡例付き。横幅いっぱい。棒の全体を100%として Owned の割合を見せる。Owned は青のグラデーション、Wanted はグレー)②By Rarity と Wanted by Priority を横並び(スマホは縦積み)
-- By Rarity は Owned と Wanted の件数(棒は件数の多い行を基準にする。色は Completion by Set と同じ)。Wanted by Priority は優先度ごとの Wanted の件数
+- By Rarity は、レアリティごとの「Owned / Total」(例: 1 / 1)。Total は Owned + Wanted。棒は Completion by Set と同じく、棒の全体を Total として Owned の割合を見せる。Wanted by Priority は優先度ごとの Wanted の件数
 - Summary の By Set の表は作らない(① が兼ねる)
 
 ## 旧 Artifact からの取り込み
