@@ -43,12 +43,14 @@
  </section>
 
  <section class="sec" id="log">
-  <h2>Details</h2>
+  <h2>List</h2>
   <div class="filters" id="qBar"><input id="q" type="search" placeholder="Search Name, Card No., Memo" aria-label="Search Name, Card No., Memo" autocomplete="off"></div>
-  <div class="chips" id="chips" role="group" aria-label="Status"></div>
-  <div class="tools">
-   <button class="btn" id="bFilter" type="button" aria-expanded="false" aria-controls="panel">Filter</button>
-   <select id="sort" aria-label="Sort"><option value="set">Sort: Set</option><option value="name">Sort: Name</option><option value="rarity">Sort: Rarity</option></select>
+  <div class="ctl">
+   <div class="chips" id="chips" role="group" aria-label="Status"></div>
+   <div class="tools">
+    <button class="btn" id="bFilter" type="button" aria-expanded="false" aria-controls="panel">Filter</button>
+    <select id="sort" aria-label="Sort"><option value="set">Sort: Set</option><option value="name">Sort: Name</option><option value="rarity">Sort: Rarity</option></select>
+   </div>
   </div>
   <div id="panel" hidden>
    <div class="filters" id="filters"></div>
@@ -56,27 +58,23 @@
   </div>
   <div id="list"></div>
   <div class="more"><button class="btn" id="more" type="button" hidden></button></div>
-  <p class="cap" id="cnt" style="margin-top:12px"></p>
  </section>
 
  <section class="sec" id="insights" hidden>
   <h2>Insights</h2>
   <div class="stack">
-   <div class="card"><h3>Completion by Set</h3><div class="bars s" id="bySet"></div><div class="lg"><span><i style="background:var(--ink)"></i>Owned</span><span><i style="background:var(--line)"></i>Wanted</span><span>Right: Completion</span></div></div>
+   <div class="card"><h3>Completion by Set</h3><div class="bars s" id="bySet"></div><div class="lg"><span><i style="background:var(--grad)"></i>Owned</span><span><i style="background:var(--line)"></i>Wanted</span><span>Right: Completion</span></div></div>
    <div class="two">
-    <div class="card"><h3>By Rarity</h3><div class="bars s" id="byRarity"></div><div class="lg"><span><i style="background:var(--ink)"></i>Owned</span><span><i style="background:var(--line)"></i>Wanted</span></div></div>
+    <div class="card"><h3>By Rarity</h3><div class="bars s" id="byRarity"></div><div class="lg"><span><i style="background:var(--grad)"></i>Owned</span><span><i style="background:var(--line)"></i>Wanted</span></div></div>
     <div class="card"><h3>Wanted by Priority</h3><div class="bars w" id="byPriority"></div></div>
    </div>
   </div>
  </section>
 
  <footer class="foot">
-  <button type="button" id="bImport">Import JSON</button>
-  <span aria-hidden="true">·</span>
   <button type="button" id="bExport">Export JSON</button>
   <span aria-hidden="true">·</span>
   <button type="button" id="bOut">Sign Out</button>
-  <input id="iImport" type="file" accept="application/json,.json">
  </footer>
 </div>
 </main>

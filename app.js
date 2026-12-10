@@ -175,7 +175,7 @@ function renderFilters() {
   $("bFilter").classList.toggle("on", n > 0);
 }
 
-const SHOW = 10;
+const SHOW = 5;
 const kv = (pairs, cls = "") => `<div class="kv ${cls}">${pairs.map(([k, v]) => `<div><span>${esc(k)}</span><span>${esc(v)}</span></div>`).join("")}</div>`;
 function detail(v) {
   const del = confirmDelete === v.id ? "Tap again to delete" : "Delete";
@@ -190,9 +190,8 @@ function renderList() {
   const q = key(query);
   const all = items.filter((v) => (!status || v.status === status) && F.every((f) => !sel[f.k] || f.get(v).includes(sel[f.k]))
     && (!q || [v.name, v.card_no, v.memo].some((t) => key(t).includes(q)))).sort(SORTS[sortBy]);
-  // 検索語か Filter が入っているときは、当てはまる物をすべて出す。それ以外は10件
-  const narrowed = !!q || Object.values(sel).some(Boolean);
-  const rs = expanded || narrowed ? all : all.slice(0, SHOW);
+  // 検索や Filter をしていても、既定は5件。「Show All」で全部出す
+  const rs = expanded ? all : all.slice(0, SHOW);
   $("list").innerHTML = rs.length
     ? rs.map((v) => {
         const meta = [v.card_no, v.set_name, v.rarity].filter(Boolean).join(" · ");
@@ -200,18 +199,20 @@ function renderList() {
         return `<button class="row" type="button" data-id="${esc(v.id)}" aria-expanded="${isOpen}"><span><span class="t">${esc(v.name)}</span>${meta ? `<span class="m">${esc(meta)}</span>` : ""}</span><span class="r st">${esc(v.status)}</span></button>${isOpen ? detail(v) : ""}`;
       }).join("")
     : `<p class="empty">${items.length ? "No cards match." : "Nothing yet. Tap + Add Card."}</p>`;
-  $("cnt").textContent = items.length ? `${all.length} of ${items.length} Cards` : "";
-  $("more").hidden = narrowed || all.length <= SHOW;
+  $("more").hidden = all.length <= SHOW;
   $("more").textContent = expanded ? "Show Less" : `Show All (${all.length})`;
 }
 
 /* ---------- Insights ---------- */
-// Owned(白)と Wanted(グレー)の積み上げ横棒。右端は Completion か、Owned / Wanted の件数
-function stacked(rows, right, empty) {
+// Owned(青のグラデーション)と Wanted(グレー)の積み上げ横棒。右端は Completion か、Owned / Wanted の件数
+// rel が true のときは、棒の全体を100%として Owned の割合を見せる(Completion by Set)。false のときは件数の多い行を基準にする
+function stacked(rows, right, empty, rel) {
   if (!rows.length) return `<p class="empty">${empty}</p>`;
   const mx = Math.max(1, ...rows.map(([, o, w]) => o + w));
-  return rows.map(([k, o, w]) =>
-    `<div><span title="${esc(k)}">${esc(k)}</span><div class="tr stk"><div class="fo" style="width:${(o / mx) * 100}%"></div><div class="fw" style="width:${(w / mx) * 100}%"></div></div><span class="v">${right(o, w)}</span></div>`).join("");
+  return rows.map(([k, o, w]) => {
+    const t = o + w || 1, base = rel ? t : mx;
+    return `<div><span title="${esc(k)}">${esc(k)}</span><div class="tr stk"><div class="fo" style="width:${(o / base) * 100}%"></div><div class="fw" style="width:${(w / base) * 100}%"></div></div><span class="v">${right(o, w)}</span></div>`;
+  }).join("");
 }
 function tally(f, sorter) {
   const m = new Map();
@@ -226,7 +227,7 @@ function tally(f, sorter) {
 }
 function renderInsights() {
   $("insights").hidden = items.length === 0;
-  $("bySet").innerHTML = stacked(tally((v) => v.set_name, (a, b) => bySet({ set_name: a[0] }, { set_name: b[0] })), (o, w) => pct(o, o + w), "No cards yet.");
+  $("bySet").innerHTML = stacked(tally((v) => v.set_name, (a, b) => bySet({ set_name: a[0] }, { set_name: b[0] })), (o, w) => pct(o, o + w), "No cards yet.", true);
   $("byRarity").innerHTML = stacked(tally((v) => v.rarity, (a, b) => rarityRank(a[0]) - rarityRank(b[0]) || a[0].localeCompare(b[0], "ja")), (o, w) => `${o} / ${w}`, "No cards yet.");
   const pr = PRIORITIES.map((p) => [p, items.filter((v) => v.status === "Wanted" && v.priority === p).length]);
   const mx = Math.max(1, ...pr.map(([, n]) => n));
@@ -307,7 +308,7 @@ async function remove(id, box) {
   banner(msg("ok", "Deleted.", it ? it.name : ""));
 }
 
-/* ---------- JSON の書き出しと取り込み ---------- */
+/* ---------- JSON の書き出し ---------- */
 function exportJson() {
   const d = today();
   const body = { exported_at: d, source: APP_NAME, items: items.map((v) => ({ id: v.id, ...Object.fromEntries(FIELDS.map((k) => [k, v[k]])) })) };
@@ -316,36 +317,6 @@ function exportJson() {
   a.download = `Cards Export_${d.slice(2).replace(/-/g, "")}.json`;
   a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
-}
-
-// 取り込み。同じ id がすでにある物は入れない(二重にしない)。全角の括弧は半角にする
-function toRow(r) {
-  const s = (x) => clean(x);
-  return {
-    id: s(r.id), name: s(r.name), card_no: s(r.card_no), set_name: s(r.set_name), type: s(r.type), rarity: s(r.rarity),
-    status: s(r.status), priority: s(r.priority) || "Medium", memo: s(r.memo),
-  };
-}
-async function importJson(file) {
-  if (!file || !sb) return;
-  let body;
-  try { body = JSON.parse(await file.text()); } catch { banner(msg("err", "Couldn't read the file.", "Choose a JSON file exported from Cards.")); return; }
-  const src = Array.isArray(body) ? body : body && Array.isArray(body.items) ? body.items : null;
-  if (!src || !src.length) { banner(msg("err", "No cards found.", 'The file needs an "items" list.')); return; }
-  const rows = src.map(toRow);
-  const bad = rows.findIndex((r) => !r.id || !r.name || !r.set_name || !TYPES.includes(r.type) || !STATUSES.includes(r.status) || !PRIORITIES.includes(r.priority));
-  if (bad >= 0) { banner(msg("err", `Card ${bad + 1} is incomplete.`, "Each card needs id, name, set_name, a valid type, status and priority.")); return; }
-  if (!navigator.onLine) { banner(offlineMsg()); return; }
-  const have = new Set(items.map((v) => v.id));
-  const add = rows.filter((r) => !have.has(r.id));
-  if (!add.length) { banner(msg("ok", "Nothing to import.", `All ${rows.length} cards are already here.`)); return; }
-  // 100件ずつ入れる
-  for (let i = 0; i < add.length; i += 100) {
-    const { error } = await sb.from(TABLE).insert(add.slice(i, i + 100));
-    if (error) { await load(); banner(msg("err", "Couldn't import.", "Some cards may have been added. Run the import again; cards already here are skipped.")); return; }
-  }
-  await load();
-  banner(msg("ok", "Imported.", `${add.length} added, ${rows.length - add.length} skipped (already here).`));
 }
 
 /* ---------- イベント ---------- */
@@ -369,7 +340,7 @@ function wireEvents() {
   $("itemForm").addEventListener("submit", save);
   $("bCancel").addEventListener("click", () => $("dlg").close());
 
-  $("q").addEventListener("input", () => { query = $("q").value; renderList(); });
+  $("q").addEventListener("input", () => { query = $("q").value; expanded = false; renderList(); });
   $("chips").addEventListener("click", (e) => {
     const b = e.target.closest("[data-status]");
     if (!b) return;
@@ -390,11 +361,13 @@ function wireEvents() {
     const s = e.target.closest("select");
     if (!s) return;
     sel[s.dataset.k] = s.value;
+    expanded = false;
     renderFilters();
     renderList();
   });
   $("bClear").addEventListener("click", () => {
     for (const k in sel) sel[k] = "";
+    expanded = false;
     renderFilters();
     renderList();
   });
@@ -414,8 +387,6 @@ function wireEvents() {
   });
 
   $("bExport").addEventListener("click", exportJson);
-  $("bImport").addEventListener("click", () => $("iImport").click());
-  $("iImport").addEventListener("change", async () => { await importJson($("iImport").files[0]); $("iImport").value = ""; });
   $("bOut").addEventListener("click", async () => { if (sb) await sb.auth.signOut(); });
 
   addEventListener("offline", () => { if (loggedIn) banner(offlineMsg()); });

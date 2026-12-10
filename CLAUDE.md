@@ -2,7 +2,7 @@
 
 ワンピースカードのイベントカードとドン!!カードの収集(持っている・欲しい)を記録する Web アプリ(PWA)。自分専用。ひな形(`../app-template`)から作り、Books・Cinema・Wardrobe と同じ見た目と構成にそろえる。
 主な使い道は、欲しいカードの残りを確かめること(セットごとの集まり具合)。
-画面は1つにまとめる(Overview・Details・Insights を縦に並べ、右下の「+ Add Card」でフォームを開く)。抽選(Lottery)は初期実装では作らない(「今後の候補」)。アプリの文言は英語、データの中身は日本語のままでよい。
+画面は1つにまとめる(Overview・List・Insights を縦に並べ、右下の「+ Add Card」でフォームを開く)。抽選(Lottery)は初期実装では作らない(「今後の候補」)。アプリの文言は英語、データの中身は日本語のままでよい。
 共通のルールは `Resource/App Playbook.md` に従う。ここには、このアプリだけの決めごとを書く。このファイルが Cards の決めごとの原本(旧仕様書 `Spec_261204.md` は Vault の 80_Archive に移す)。
 
 ## 進め方
@@ -32,14 +32,14 @@
 - 文字の欄の全角の括弧(())は半角に直して保存する。【】と[]はカード名の一部なのでそのまま
 - Set と Rarity は、登録済みの値を入力候補に出す
 
-## カード一覧(Details)
+## カード一覧(List)
 
 - 1行1枚。上に Name、下に Card No.・Set・Rarity。右に Status。押すと詳細が開き、全項目(Type、Priority、Memo)と Edit・Delete を出す
 - 行を開くと「Mark as Owned」「Mark as Wanted」のボタンがあり、1回押すと Status が切り替わる
-- 上に Status のボタン(All・Owned・Wanted。件数付き)を並べる
+- 上に Status のボタン(All・Owned・Wanted。件数付き)を並べる。広い画面では、Status のボタンと Filter・Sort を1行にする(右端に Filter・Sort)
 - その下に検索(Name・Card No.・Memo)。Set・Type・Rarity・Priority の絞り込みは「Filter」ボタンで開く。Clear Filters で解除する
 - 並び順の既定は Set の新しい順(OP は番号順の降順、そのあとに EB)。その中は Card No. 順。Card No. のないカード(ドン!!)はセットの最後。「Sort」で Name 順・Rarity 順に変えられる
-- 表示件数: 開いた直後とボタンを押しただけのときは10件と「Show All (件数)」。検索語か Filter が入っているときは、当てはまる物をすべて出す
+- 表示件数: 常に5件と「Show All (件数)」。検索語や Filter が入っているときも5件。件数の文字(N of M Cards)は出さない
 - Delete は2回押して確定する
 - レアリティ・セット・状態は色分けせず、文字のラベルで示す
 
@@ -52,8 +52,8 @@
 ## Overview と Insights
 
 - Overview: Targets(登録したカードの総数。Owned + Wanted)・Owned・Wanted の3つ。Owned の枠には、全体の Completion(Owned ÷ Targets の %)を小さく添える
-- Insights は縦に並べる。上から ①Completion by Set(セットごとの Owned と Wanted の積み上げ横棒。数値ラベルと凡例付き。横幅いっぱい)②By Rarity と Wanted by Priority を横並び(スマホは縦積み)
-- By Rarity は Owned と Wanted の件数。Wanted by Priority は優先度ごとの Wanted の件数
+- Insights は縦に並べる。上から ①Completion by Set(セットごとの Owned と Wanted の積み上げ横棒。数値ラベルと凡例付き。横幅いっぱい。棒の全体を100%として Owned の割合を見せる。Owned は青のグラデーション、Wanted はグレー)②By Rarity と Wanted by Priority を横並び(スマホは縦積み)
+- By Rarity は Owned と Wanted の件数(棒は件数の多い行を基準にする。色は Completion by Set と同じ)。Wanted by Priority は優先度ごとの Wanted の件数
 - Summary の By Set の表は作らない(① が兼ねる)
 
 ## 旧 Artifact からの取り込み
@@ -61,7 +61,7 @@
 - 元データは旧 CSV(392 件)から作った `../../Data/Cards Export_261210.json`(261210 に取り込み済み)
 - 取り込みのときに次の形に直す。直した結果は、取り込む前に一覧で見せて確認を取る
   - `card_no` → `card_no`(そのまま)、`set_name`・`type`・`rarity`・`status`・`priority`・`memo` はそのまま。`game` は捨てる。`createdAt` / `updatedAt` は `created_at` / `updated_at` に
-- アプリの「Import JSON」で取り込む。同じ id は二重に入れない
+- アプリの Import JSON で取り込み済み(261210)。Import の機能は、取り込みのあと 261210 に画面から外した。Export JSON は残す
 - 旧 Artifact は 261210 に削除した(取り込み済み。抽選 3 件は `../../Data/Cards Lotteries Old_261210.json` に控えた)
 
 ## 公開
