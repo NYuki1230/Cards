@@ -58,11 +58,11 @@
 
 ## 旧 Artifact からの取り込み
 
-- 旧 Artifact のデータベース(`cards` 392 件)を、チャットで JSON に書き出し、`../../Data/Cards Export_YYMMDD.json` に置く
+- 元データは旧 CSV(392 件)から作った `../../Data/Cards Export_261210.json`(261210 に取り込み済み)
 - 取り込みのときに次の形に直す。直した結果は、取り込む前に一覧で見せて確認を取る
   - `card_no` → `card_no`(そのまま)、`set_name`・`type`・`rarity`・`status`・`priority`・`memo` はそのまま。`game` は捨てる。`createdAt` / `updatedAt` は `created_at` / `updated_at` に
 - アプリの「Import JSON」で取り込む。同じ id は二重に入れない
-- 旧 Artifact は読み取り用にしばらく残す。消すかどうかは後で確認する
+- 旧 Artifact は 261210 に削除した(取り込み済み。抽選 3 件は `../../Data/Cards Lotteries Old_261210.json` に控えた)
 
 ## 公開
 
@@ -71,6 +71,6 @@
 
 ## 今後の候補(今回は作らない)
 
-- 抽選(Lottery)の画面と自動収集。旧 Artifact の抽選は 12/4 から更新されておらず(定期タスクは 12/9 の実行も失敗)、最新化できていないため、初期実装には入れない。作るときは、旧 Artifact の `lotteries`(3 件)と旧仕様(`80_Archive/Cards/Spec_261204.md`)の項目を土台にし、クラウドのタスクは Supabase に鍵なしで書けないため、貼り付け方式などを先に決める
+- 抽選(Lottery)の画面と自動収集。旧 Artifact の抽選は 12/4 から更新されておらず(定期タスクは 12/9 の実行も失敗)、最新化できていないため、初期実装には入れない。作るときは、`../../Data/Cards Lotteries Old_261210.json`(旧 Artifact の 3 件)と旧仕様(Vault の `80_Archive/Cards/Spec_261204.md`)の項目を土台にし、クラウドのタスクは Supabase に鍵なしで書けないため、貼り付け方式などを先に決める
 - 枚数・値段・カード画像の記録
 - ポケモンカードのコレクション記録
